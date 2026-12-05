@@ -14,8 +14,12 @@ vi.mock('html-to-image', () => ({
 import { toBlob } from 'html-to-image';
 const toBlobMock = vi.mocked(toBlob);
 
-// jsdom (v29) never fires Image onload and lacks canvas 2D context; stub both.
+// jsdom (v31) never fires Image onload, lacks canvas 2D context, and its
+// URL.createObjectURL no longer accepts blobs from the test realm; stub all three.
 beforeAll(() => {
+  URL.createObjectURL = vi.fn(() => 'blob:stub-object-url');
+  URL.revokeObjectURL = vi.fn();
+
   Object.defineProperty(window, 'Image', {
     configurable: true,
     writable: true,
